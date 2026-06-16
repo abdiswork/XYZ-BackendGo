@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "XYZ Football Backend API",
+    "description": "REST API pengelolaan tim sepak bola amatir XYZ (Go + Gin + PostgreSQL).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/register", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.data && r.data.token) { pm.collectionVariables.set('token', r.data.token); }"] }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.data && r.data.token) { pm.collectionVariables.set('token', r.data.token); }"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "Create Team",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/teams", "host": ["{{base_url}}"], "path": ["api", "v1", "teams"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Garuda FC\",\n  \"logo_url\": \"https://example.com/garuda.png\",\n  \"founded_year\": 1990,\n  \"headquarters_address\": \"Jl. Merdeka No. 1\",\n  \"city\": \"Jakarta\"\n}" }
+          }
+        },
+        {
+          "name": "List Teams",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/teams", "host": ["{{base_url}}"], "path": ["api", "v1", "teams"] } }
+        },
+        {
+          "name": "Get Team",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] } }
+        },
+        {
+          "name": "Update Team",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Garuda FC\",\n  \"logo_url\": \"https://example.com/garuda.png\",\n  \"founded_year\": 1991,\n  \"headquarters_address\": \"Jl. Merdeka No. 2\",\n  \"city\": \"Bandung\"\n}" }
+          }
+        },
+        {
+          "name": "Upload Team Logo",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{base_url}}/api/v1/teams/1/logo", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1", "logo"] },
+            "body": { "mode": "formdata", "formdata": [{ "key": "logo", "type": "file", "src": [] }] }
+          }
+        },
+        {
+          "name": "Delete Team",
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] } }
+        }
+      ]
+    },
+    {
+      "name": "Players",
+      "item": [
+        {
+          "name": "Create Player",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/players", "host": ["{{base_url}}"], "path": ["api", "v1", "players"] },
+            "body": { "mode": "raw", "raw": "{\n  \"team_id\": 1,\n  \"name\": \"Budi Santoso\",\n  \"height_cm\": 180,\n  \"weight_kg\": 75,\n  \"position\": \"penyerang\",\n  \"jersey_number\": 10\n}" }
+          }
+        },
+        {
+          "name": "List Players (by team)",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/players?team_id=1", "host": ["{{base_url}}"], "path": ["api", "v1", "players"], "query": [{ "key": "team_id", "value": "1" }] } }
+        },
+        {
+          "name": "Get Player",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] } }
+        },
+        {
+          "name": "Update Player",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"team_id\": 1,\n  \"name\": \"Budi Santoso\",\n  \"height_cm\": 181,\n  \"weight_kg\": 76,\n  \"position\": \"gelandang\",\n  \"jersey_number\": 8\n}" }
+          }
+        },
+        {
+          "name": "Delete Player",
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] } }
+        }
+      ]
+    },
+    {
+      "name": "Matches",
+      "item": [
+        {
+          "name": "Schedule Match",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches", "host": ["{{base_url}}"], "path": ["api", "v1", "matches"] },
+            "body": { "mode": "raw", "raw": "{\n  \"match_date\": \"2026-07-01\",\n  \"match_time\": \"19:30\",\n  \"home_team_id\": 1,\n  \"away_team_id\": 2\n}" }
+          }
+        },
+        {
+          "name": "List Matches",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/matches", "host": ["{{base_url}}"], "path": ["api", "v1", "matches"] } }
+        },
+        {
+          "name": "Get Match",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] } }
+        },
+        {
+          "name": "Update Match",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"match_date\": \"2026-07-02\",\n  \"match_time\": \"20:00\",\n  \"home_team_id\": 1,\n  \"away_team_id\": 2\n}" }
+          }
+        },
+        {
+          "name": "Report Result",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1/result", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1", "result"] },
+            "body": { "mode": "raw", "raw": "{\n  \"goals\": [\n    { \"player_id\": 1, \"team_id\": 1, \"minute\": 23 },\n    { \"player_id\": 2, \"team_id\": 1, \"minute\": 67 },\n    { \"player_id\": 3, \"team_id\": 2, \"minute\": 80 }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "Match Report",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/v1/matches/1/report", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1", "report"] } }
+        },
+        {
+          "name": "Delete Match",
+          "request": { "method": "DELETE", "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] } }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "request": { "auth": { "type": "noauth" }, "method": "GET", "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] } }
+    }
+  ]
+}

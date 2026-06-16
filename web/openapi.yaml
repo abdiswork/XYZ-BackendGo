@@ -1,0 +1,504 @@
+openapi: 3.0.3
+info:
+  title: XYZ Football Backend API
+  version: 1.0.0
+  description: >
+    REST API pengelolaan tim sepak bola amatir perusahaan XYZ.
+    Gunakan tombol "Authorize" untuk memasukkan JWT (dari /auth/login atau /auth/register),
+    lalu jalankan endpoint dengan "Try it out".
+servers:
+  - url: /
+    description: Host saat ini
+tags:
+  - name: Auth
+  - name: Teams
+  - name: Players
+  - name: Matches
+  - name: System
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi admin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "201":
+          description: Berhasil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthEnvelope" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login admin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200":
+          description: Berhasil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthEnvelope" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/teams:
+    get:
+      tags: [Teams]
+      summary: Daftar tim
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Team" }
+    post:
+      tags: [Teams]
+      summary: Tambah tim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamInput" }
+      responses:
+        "201": { $ref: "#/components/responses/TeamResponse" }
+        "401": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/teams/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Teams]
+      summary: Detail tim
+      responses:
+        "200": { $ref: "#/components/responses/TeamResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Teams]
+      summary: Ubah tim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamInput" }
+      responses:
+        "200": { $ref: "#/components/responses/TeamResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Teams]
+      summary: Hapus tim (soft delete)
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/teams/{id}/logo:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      tags: [Teams]
+      summary: Upload file logo tim
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                logo:
+                  type: string
+                  format: binary
+              required: [logo]
+      responses:
+        "200": { $ref: "#/components/responses/TeamResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+  /api/v1/players:
+    get:
+      tags: [Players]
+      summary: Daftar pemain
+      parameters:
+        - name: team_id
+          in: query
+          required: false
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Player" }
+    post:
+      tags: [Players]
+      summary: Tambah pemain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlayerInput" }
+      responses:
+        "201": { $ref: "#/components/responses/PlayerResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/players/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Players]
+      summary: Detail pemain
+      responses:
+        "200": { $ref: "#/components/responses/PlayerResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Players]
+      summary: Ubah pemain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlayerInput" }
+      responses:
+        "200": { $ref: "#/components/responses/PlayerResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Players]
+      summary: Hapus pemain (soft delete)
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/matches:
+    get:
+      tags: [Matches]
+      summary: Daftar pertandingan
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Match" }
+    post:
+      tags: [Matches]
+      summary: Jadwalkan pertandingan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchInput" }
+      responses:
+        "201": { $ref: "#/components/responses/MatchResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+  /api/v1/matches/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Matches]
+      summary: Detail pertandingan
+      responses:
+        "200": { $ref: "#/components/responses/MatchResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      tags: [Matches]
+      summary: Ubah jadwal pertandingan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchInput" }
+      responses:
+        "200": { $ref: "#/components/responses/MatchResponse" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [Matches]
+      summary: Hapus pertandingan (soft delete)
+      responses:
+        "200": { $ref: "#/components/responses/Message" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/matches/{id}/result:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      tags: [Matches]
+      summary: Laporkan hasil pertandingan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResultInput" }
+      responses:
+        "200": { $ref: "#/components/responses/MatchResponse" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/matches/{id}/report:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      tags: [Matches]
+      summary: Report pertandingan
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Report" }
+        "404": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Envelope" }
+    Message:
+      description: OK
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Envelope" }
+    TeamResponse:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Team" }
+    PlayerResponse:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Player" }
+    MatchResponse:
+      description: OK
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Envelope"
+              - type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Match" }
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data: {}
+        errors: {}
+    Credentials:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, example: admin }
+        password: { type: string, format: password, example: password123 }
+    AuthEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/Envelope"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                token: { type: string }
+                expires_at: { type: string, format: date-time }
+                user:
+                  type: object
+                  properties:
+                    id: { type: integer, format: int64 }
+                    username: { type: string }
+    Team:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        logo_url: { type: string, nullable: true }
+        founded_year: { type: integer }
+        headquarters_address: { type: string }
+        city: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    TeamInput:
+      type: object
+      required: [name, founded_year, headquarters_address, city]
+      properties:
+        name: { type: string, example: Garuda FC }
+        logo_url: { type: string, example: "https://example.com/garuda.png" }
+        founded_year: { type: integer, example: 1990 }
+        headquarters_address: { type: string, example: "Jl. Merdeka No. 1" }
+        city: { type: string, example: Jakarta }
+    Player:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        team_id: { type: integer, format: int64 }
+        name: { type: string }
+        height_cm: { type: integer }
+        weight_kg: { type: integer }
+        position: { type: string, enum: [penyerang, gelandang, bertahan, penjaga_gawang] }
+        jersey_number: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    PlayerInput:
+      type: object
+      required: [team_id, name, height_cm, weight_kg, position, jersey_number]
+      properties:
+        team_id: { type: integer, format: int64, example: 1 }
+        name: { type: string, example: Budi Santoso }
+        height_cm: { type: integer, example: 180 }
+        weight_kg: { type: integer, example: 75 }
+        position: { type: string, enum: [penyerang, gelandang, bertahan, penjaga_gawang], example: penyerang }
+        jersey_number: { type: integer, example: 10 }
+    Match:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        match_date: { type: string, example: "2026-07-01" }
+        match_time: { type: string, example: "19:30" }
+        home_team_id: { type: integer, format: int64 }
+        away_team_id: { type: integer, format: int64 }
+        home_team_name: { type: string }
+        away_team_name: { type: string }
+        status: { type: string, enum: [scheduled, completed] }
+        home_score: { type: integer }
+        away_score: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    MatchInput:
+      type: object
+      required: [match_date, match_time, home_team_id, away_team_id]
+      properties:
+        match_date: { type: string, example: "2026-07-01" }
+        match_time: { type: string, example: "19:30" }
+        home_team_id: { type: integer, format: int64, example: 1 }
+        away_team_id: { type: integer, format: int64, example: 2 }
+    GoalInput:
+      type: object
+      required: [player_id, team_id, minute]
+      properties:
+        player_id: { type: integer, format: int64, example: 1 }
+        team_id: { type: integer, format: int64, example: 1 }
+        minute: { type: integer, example: 23 }
+    ResultInput:
+      type: object
+      properties:
+        goals:
+          type: array
+          items: { $ref: "#/components/schemas/GoalInput" }
+    Goal:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        match_id: { type: integer, format: int64 }
+        player_id: { type: integer, format: int64 }
+        player_name: { type: string }
+        team_id: { type: integer, format: int64 }
+        minute: { type: integer }
+    Report:
+      type: object
+      properties:
+        match_id: { type: integer, format: int64 }
+        match_date: { type: string }
+        match_time: { type: string }
+        home_team:
+          type: object
+          properties:
+            team_id: { type: integer, format: int64 }
+            name: { type: string }
+            score: { type: integer }
+        away_team:
+          type: object
+          properties:
+            team_id: { type: integer, format: int64 }
+            name: { type: string }
+            score: { type: integer }
+        final_score: { type: string, example: "2 - 1" }
+        status: { type: string }
+        result: { type: string, example: "Tim Home Menang" }
+        top_scorer:
+          type: object
+          nullable: true
+          properties:
+            player_id: { type: integer, format: int64 }
+            player_name: { type: string }
+            goals: { type: integer }
+        home_team_total_wins: { type: integer }
+        away_team_total_wins: { type: integer }
+        goals:
+          type: array
+          items: { $ref: "#/components/schemas/Goal" }
