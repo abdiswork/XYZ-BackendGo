@@ -2,6 +2,8 @@
 # XYZ Football Backend API
 
 Backend REST API untuk pengelolaan tim sepak bola amatir perusahaan XYZ. Dibangun dengan **Go + Gin**, **PostgreSQL** (sqlx + golang-migrate), autentikasi **JWT**, dan dikemas dengan **Docker**.
+Public Website Test: https://football-api-g7dp.onrender.com/
+
 
 ## Fitur
 
