@@ -30,7 +30,7 @@ func Load() (*Config, error) {
 
 	cfg := &Config{
 		AppEnv:      getEnv("APP_ENV", "development"),
-		HTTPPort:    getEnv("HTTP_PORT", "8080"),
+		HTTPPort:    getEnv("PORT", getEnv("HTTP_PORT", "8080")),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		JWTSecret:   os.Getenv("JWT_SECRET"),
 	}
